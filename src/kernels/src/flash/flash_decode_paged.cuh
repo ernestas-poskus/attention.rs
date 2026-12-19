@@ -103,7 +103,8 @@ __global__ void flash_decode_paged(
     if (kv_head >= num_kv_heads) return;
 #endif
 
-    const unsigned int seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int raw_seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int seq_len = min(raw_seq_len, (unsigned int)max_blocks_per_seq * (unsigned int)block_size);
     if (seq_len == 0) return;
 
     const unsigned int window_start =
@@ -371,7 +372,8 @@ __global__ void flash_decode_paged_splitk(
     if (kv_head >= num_kv_heads) return;
 #endif
 
-    const unsigned int seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int raw_seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int seq_len = min(raw_seq_len, (unsigned int)max_blocks_per_seq * (unsigned int)block_size);
     if (seq_len == 0) return;
 
     const unsigned int window_start =

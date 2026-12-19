@@ -54,7 +54,8 @@ __global__ void __launch_bounds__(kWarps * 32) flash_tq_decode_k8v4_gqa_splitk(
     constexpr int kHd = TQ_GQA_HDIM, kVec = 4;
     const unsigned int kv_head = blockIdx.x, split = blockIdx.y, seq = blockIdx.z;
     const unsigned int warp = threadIdx.x / 32, lane = threadIdx.x % 32;
-    const unsigned int seq_len = (unsigned int)seq_lens[seq];
+    const unsigned int raw_seq_len = (unsigned int)seq_lens[seq];
+    const unsigned int seq_len = min(raw_seq_len, (unsigned int)max_blocks_per_seq * (unsigned int)block_size);
     const unsigned int start =
         (sliding_window > 0 && seq_len > sliding_window) ? seq_len - sliding_window : 0u;
     const unsigned int split_size = (seq_len - start + num_splits - 1) / num_splits;

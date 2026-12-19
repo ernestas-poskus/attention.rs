@@ -129,7 +129,8 @@ __global__ void flash_decode_paged_fp8(
     const unsigned int lane_id = tid % WARP_SIZE;
 
     if (q_head >= num_q_heads) return;
-    const unsigned int seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int raw_seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int seq_len = min(raw_seq_len, (unsigned int)max_blocks_per_seq * (unsigned int)block_size);
     if (seq_len == 0) return;
 
     const unsigned int window_start =
@@ -137,8 +138,8 @@ __global__ void flash_decode_paged_fp8(
 
     const unsigned int gqa_ratio = num_q_heads / num_kv_heads;
     const unsigned int kv_head = q_head / gqa_ratio;
-    const float k_scale = k_scale_ptr[kv_head];
-    const float v_scale = v_scale_ptr[kv_head];
+    const float k_scale = k_scale_ptr ? k_scale_ptr[kv_head] : 1.0f;
+    const float v_scale = v_scale_ptr ? v_scale_ptr[kv_head] : 1.0f;
     const unsigned int vec_offset = lane_id * VEC_FP8;
     const int* my_block_table = block_tables + seq_idx * max_blocks_per_seq;
 
@@ -367,7 +368,8 @@ __global__ void flash_decode_paged_splitk_fp8(
     const unsigned int lane_id = tid % WARP_SIZE;
 
     if (q_head >= num_q_heads) return;
-    const unsigned int seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int raw_seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int seq_len = min(raw_seq_len, (unsigned int)max_blocks_per_seq * (unsigned int)block_size);
     if (seq_len == 0) return;
 
     const unsigned int window_start =
@@ -381,8 +383,8 @@ __global__ void flash_decode_paged_splitk_fp8(
 
     const unsigned int gqa_ratio = num_q_heads / num_kv_heads;
     const unsigned int kv_head = q_head / gqa_ratio;
-    const float k_scale = k_scale_ptr[kv_head];
-    const float v_scale = v_scale_ptr[kv_head];
+    const float k_scale = k_scale_ptr ? k_scale_ptr[kv_head] : 1.0f;
+    const float v_scale = v_scale_ptr ? v_scale_ptr[kv_head] : 1.0f;
     const unsigned int vec_offset = lane_id * VEC_FP8;
     const unsigned int bf16_vec_off = lane_id * VEC_BF16;
     const int* my_block_table = block_tables + seq_idx * max_blocks_per_seq;

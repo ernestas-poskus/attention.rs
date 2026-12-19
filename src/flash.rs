@@ -169,6 +169,16 @@ pub fn flash_reshape_and_cache(
 }
 
 #[cfg(feature = "cuda")]
+fn ensure_supported_head_dim(head_dim: usize) -> Result<()> {
+    if !matches!(head_dim, 128 | 256 | 512) {
+        candle::bail!(
+            "flash attention CUDA kernels only support head_dim 128, 256, or 512 (got {head_dim})"
+        );
+    }
+    Ok(())
+}
+
+#[cfg(feature = "cuda")]
 pub fn flash_prefill(
     query: &Tensor,
     key_cache: &Tensor,
@@ -190,6 +200,7 @@ pub fn flash_prefill(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_prefill requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let q_len = query.dim(0)?;
@@ -361,6 +372,7 @@ pub fn flash_decode(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_decode requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let num_seqs = query.dim(0)?;
@@ -626,6 +638,7 @@ pub fn flash_tq_decode_k8v4(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_tq_decode requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let num_seqs = query.dim(0)?;
@@ -734,6 +747,7 @@ pub fn flash_tq_decode_k8v4_splitk(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_tq_decode_k8v4_splitk requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let num_seqs = query.dim(0)?;
@@ -894,6 +908,7 @@ pub fn flash_tq4_decode(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_tq4_decode requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let num_seqs = query.dim(0)?;
@@ -1086,6 +1101,7 @@ pub fn flash_tq3_decode(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_tq3_decode requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let num_seqs = query.dim(0)?;
@@ -1221,6 +1237,7 @@ pub fn flash_tq4_prefill(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_tq4_prefill requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let q_len = query.dim(0)?;
@@ -1318,6 +1335,7 @@ pub fn flash_tq3_prefill(
         candle::Device::Cuda(d) => d,
         _ => candle::bail!("flash_tq3_prefill requires CUDA"),
     };
+    ensure_supported_head_dim(head_dim)?;
     let stream = get_cuda_stream(dev);
 
     let q_len = query.dim(0)?;

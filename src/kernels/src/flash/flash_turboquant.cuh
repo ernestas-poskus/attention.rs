@@ -312,7 +312,8 @@ __global__ void flash_tq_decode_k8v4(
     const unsigned int lane_id = tid % WARP_SIZE;
 
     if (q_head >= num_q_heads || seq_idx >= num_seqs) return;
-    const unsigned int seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int raw_seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int seq_len = min(raw_seq_len, (unsigned int)max_blocks_per_seq * (unsigned int)block_size);
     if (seq_len == 0) return;
 
     const unsigned int window_start =
@@ -614,7 +615,8 @@ __global__ void flash_tq_decode_k8v4_splitk(
     const unsigned int lane_id = tid % WARP_SIZE;
 
     if (q_head >= num_q_heads || seq_idx >= num_seqs) return;
-    const unsigned int seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int raw_seq_len = (unsigned int)seq_lens[seq_idx];
+    const unsigned int seq_len = min(raw_seq_len, (unsigned int)max_blocks_per_seq * (unsigned int)block_size);
     if (seq_len == 0) return;
 
     const unsigned int window_start =
