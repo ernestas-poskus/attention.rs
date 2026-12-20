@@ -106,7 +106,6 @@ pub fn flash_reshape_and_cache(
     let stream = get_cuda_stream(dev);
 
     let (num_tokens, num_kv_heads, head_dim) = key.dims3()?;
-    ensure_supported_head_dim(head_dim)?;
     let block_size = key_cache.dim(1)?;
 
     let key_ptr = ptr_from_tensor(key)?;
@@ -577,6 +576,7 @@ pub fn flash_tq_store_k8v4(
     let stream = get_cuda_stream(dev);
 
     let (num_tokens, num_kv_heads, head_dim) = key.dims3()?;
+    ensure_supported_head_dim(head_dim)?;
     let block_size = key_cache.dim(1)?;
 
     let key_ptr = ptr_from_tensor(key)?;
